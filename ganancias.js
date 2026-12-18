@@ -79,7 +79,7 @@ function pintarGastos(){
 }
 
 $('rd').value=$('gd').value=day(Date.now());
-$('rd').onchange=$('gd').onchange=render;
+$('rd').onchange=$('gd').onchange=()=>render();
 $('fg').onsubmit=e=>{
   e.preventDefault();
   (db.g=db.g||[]).push({id:uid(),d:fechaReg($('gd').value),c:$('gc').value.trim(),m:+$('gmo').value,pay:$('gp').value});
