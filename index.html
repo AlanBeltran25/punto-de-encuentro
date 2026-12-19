@@ -11,10 +11,12 @@
 <main>
 <nav>
 <button data-t="ventas" class="on">Ventas</button>
-<button data-t="inv">Inventario</button>
-<button data-t="gan">Ganancias</button>
-<button data-t="res">Respaldo</button>
+<button data-t="pl">Planilla</button>
+<button data-t="gs">Gastos</button>
+<button data-t="hi">Historial</button>
+<button data-t="aj">Ajustes</button>
 </nav>
+<label class="dia" id="lfd">Día<input type="date" id="fd"></label>
 
 <section id="ventas" class="on">
 <form id="fv">
@@ -29,40 +31,67 @@
 <div class="scroll"><table id="tv"></table></div>
 </section>
 
-<section id="inv">
-<form id="fp">
-<label>Nombre<input id="pn" required></label>
-<label>Precio de compra<input id="pc" type="number" min="0" step="any" required></label>
-<label>Precio de venta<input id="pv" type="number" min="0" step="any" required></label>
-<label>Existencias<input id="ps" type="number" min="0" step="1" required></label>
-<label>Avisar cuando queden<input id="pm" type="number" min="0" step="1" value="5" required></label>
-<button class="go" id="bp">Guardar producto</button>
+<section id="pl">
+<div class="scroll"><table id="tp"></table></div>
+<div class="stats" id="sp"></div>
+<div class="fila">
+<label>Efectivo contado<input id="ct" type="number" min="0" step="any"></label>
+<button type="button" class="go" id="bc">Guardar cierre</button>
+</div>
+<p id="ce"></p>
+<button type="button" class="go" id="rc">Copiar resumen</button>
+</section>
+
+<section id="gs">
+<h2>Gasto (se descuenta del efectivo)</h2>
+<form id="fg">
+<label>Tipo<select id="gk"><option>Sueldo</option><option>Cena</option></select></label>
+<label>Monto (Bs)<input id="gm" type="number" min="0.01" step="any" required></label>
+<button class="go">Guardar gasto</button>
 </form>
-<input id="buscar" placeholder="Buscar producto">
-<div class="scroll"><table id="ti"></table></div>
+<div class="scroll"><table id="tgs"></table></div>
+<h2>Sacar producto</h2>
+<form id="fs">
+<label class="ancho">Producto<select id="sx"></select></label>
+<label>Cantidad<input id="sq" type="number" min="1" step="1" value="1" required></label>
+<label>Quién lo sacó<input id="sw" required></label>
+<button class="go">Guardar</button>
+</form>
+<div class="scroll"><table id="tss"></table></div>
+<h2>Notas del día</h2>
+<form id="fn"><label class="ancho">Qué pasó<textarea id="nt" required></textarea></label><button class="go">Guardar nota</button></form>
+<div class="scroll"><table id="tns"></table></div>
 </section>
 
-<section id="gan">
-<form><label>Desde<input type="date" id="d1"></label><label>Hasta<input type="date" id="d2"></label></form>
-<div class="stats" id="st"></div>
-<h2>Detalle</h2>
-<div class="scroll"><table id="tg"></table></div>
+<section id="hi">
+<h2>Por día</h2>
+<div class="scroll"><table id="td"></table></div>
+<h2>Por mes</h2>
+<div class="scroll"><table id="tm"></table></div>
 </section>
 
-<section id="res">
-<p>Los datos quedan guardados solo en este equipo. Para pasarlos al PC: copia el respaldo, envíalo al PC, pégalo allá y toca Restaurar.</p>
-<textarea id="bk"></textarea>
-<button id="copiar">Copiar respaldo</button> <button id="restaurar">Restaurar</button>
-<h2>Respaldo en archivo</h2>
+<section id="aj">
+<h2>Productos</h2>
+<form id="fp">
+<label class="ancho">Nombre<input id="pn" required></label>
+<label>Precio de venta (Bs)<input id="pp" type="number" min="0" step="any" required></label>
+<label>Hay ahora (solo al agregar)<input id="ph" type="number" min="0" step="1"></label>
+<button class="go" id="bp">Agregar producto</button>
+</form>
+<div class="scroll"><table id="tpr"></table></div>
+<h2>Respaldo</h2>
+<p>Los datos quedan guardados solo en este equipo. Descarga un respaldo cada día.</p>
 <button id="descargar" class="go">Descargar respaldo</button>
 <p><label>Restaurar desde archivo<input type="file" id="archivo" accept=".json,application/json"></label></p>
+<textarea id="bk"></textarea>
+<button id="copiar">Copiar respaldo</button> <button id="restaurar">Restaurar</button>
 </section>
 </main>
 <script src="datos.js"></script>
 <script src="ventas.js"></script>
-<script src="inventario.js"></script>
-<script src="ganancias.js"></script>
+<script src="planilla.js"></script>
+<script src="gastos.js"></script>
+<script src="ajustes.js"></script>
 <script src="app.js"></script>
-
 </body>
 </html>
