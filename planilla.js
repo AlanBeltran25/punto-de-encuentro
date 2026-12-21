@@ -1,26 +1,30 @@
 function pintarPlanilla(){
   const D=dia();
   const inp=(pid,f,v)=>'<input class="n" type="number" inputmode="decimal" step="any" data-p="'+pid+'" data-f="'+f+'" value="'+v+'">';
-  const vis=db.p.filter(p=>{if(!p.off)return true;const c=calc(p.id,D);return c.ven||c.sac||c.ing||c.aj});
+  const act=p=>{const c=calc(p.id,D);return c.ven||c.sac||c.ing||c.aj||c.enc};
+  const vis=db.p.filter(p=>(!p.off||act(p))&&!esCombo(p)).concat(db.p.filter(p=>(!p.off||act(p))&&esCombo(p)));
   const filas=vis.map((p,i)=>{
     const c=calc(p.id,D);
-    return '<tr data-p="'+p.id+'"><td>'+(i+1)+'</td><td>'+esc(p.n)+'</td><td>'+inp(p.id,'ant',c.ant)+'</td><td>'+inp(p.id,'ing',c.ing||'')+'</td><td class="t"></td><td class="pr"></td><td class="v"></td><td class="sc"></td><td class="s"></td><td class="m"></td></tr>';
+    if(esCombo(p))return '<tr data-p="'+p.id+'" class="combo"><td>'+(i+1)+'</td><td>'+esc(p.n)+' <small>(combo)</small></td><td>-</td><td>-</td><td>-</td><td class="pr"></td><td class="v"></td><td>-</td><td>-</td><td>-</td><td class="m"></td></tr>';
+    return '<tr data-p="'+p.id+'"><td>'+(i+1)+'</td><td>'+esc(p.n)+'</td><td>'+inp(p.id,'ant',c.ant)+'</td><td>'+inp(p.id,'ing',c.ing||'')+'</td><td class="t"></td><td class="pr"></td><td class="v"></td><td class="ec"></td><td class="sc"></td><td class="s"></td><td class="m"></td></tr>';
   });
-  $('tp').innerHTML=table(['N°','Producto','Día ant.','Ingreso','Total','Precio','Ventas','Sacados','Saldo','Total Bs'],filas,'Agrega productos en Ajustes.');
+  $('tp').innerHTML=table(['N°','Producto','Día ant.','Ingreso','Total','Precio','Ventas','En combos','Sacados','Saldo','Total Bs'],filas,'Agrega productos con el botón + Producto.');
   $('ct').value=(db.c&&db.c[D])?db.c[D].contado:'';
 }
 function refrescar(){
   const D=dia(),foco=document.activeElement;
   db.p.forEach(p=>{
     const tr=document.querySelector('#tp tr[data-p="'+p.id+'"]');if(!tr)return;
-    const c=calc(p.id,D);
-    tr.querySelector('.t').textContent=c.total;
-    tr.querySelector('.pr').textContent=money(c.price);
-    tr.querySelector('.v').textContent=c.ven||'-';
-    tr.querySelector('.sc').textContent=c.sac||'-';
-    tr.querySelector('.s').innerHTML='<b class="'+(c.saldo<0?'low':'')+'">'+c.saldo+'</b>';
-    tr.querySelector('.m').textContent=c.ven?money(c.tot):'-';
-    const a=tr.querySelector('input[data-f=ant]'),g=tr.querySelector('input[data-f=ing]');
+    const c=calc(p.id,D),q=s=>tr.querySelector(s);
+    q('.pr').textContent=money(c.price);
+    q('.v').textContent=c.ven||'-';
+    q('.m').textContent=c.ven?money(c.tot):'-';
+    if(tr.classList.contains('combo'))return;
+    q('.t').textContent=c.total;
+    q('.ec').textContent=c.enc||'-';
+    q('.sc').textContent=c.sac||'-';
+    q('.s').innerHTML='<b class="'+(c.saldo<0?'low':'')+'">'+c.saldo+'</b>';
+    const a=q('input[data-f=ant]'),g=q('input[data-f=ing]');
     if(a!==foco)a.value=c.ant;
     if(g!==foco)g.value=c.ing||'';
   });
@@ -39,7 +43,7 @@ function pintarHistorial(){
 }
 function textoResumen(){
   const D=dia(),t=totales(D),g=arr('g').filter(x=>day(x.d)===D),s=sacados().filter(x=>day(x.d)===D),n=arr('n').filter(x=>day(x.d)===D);
-  const lineas=db.p.map(p=>({p,c:calc(p.id,D)})).filter(x=>!x.p.off||x.c.ven||x.c.sac||x.c.ing).map(({p,c})=>p.n+': había '+c.ant+(c.ing?', llegaron '+c.ing:'')+', vendidas '+c.ven+(c.sac?', sacadas '+c.sac:'')+', quedan '+c.saldo);
+  const lineas=db.p.map(p=>({p,c:calc(p.id,D)})).filter(x=>!x.p.off||x.c.ven||x.c.sac||x.c.ing||x.c.enc).map(({p,c})=>esCombo(p)?p.n+' (combo): vendidos '+c.ven:p.n+': había '+c.ant+(c.ing?', llegaron '+c.ing:'')+', vendidas '+c.ven+(c.enc?', en combos '+c.enc:'')+(c.sac?', sacadas '+c.sac:'')+', quedan '+c.saldo);
   return 'RESUMEN DEL '+fecha(D)+'\n\n'+lineas.join('\n')+'\n\nTotal vendido: '+money(t.vendido)+'\nEfectivo: '+money(t.ef)+'\nQR: '+money(t.qr)+'\nGastos: '+money(t.gt)+(g.length?'\n'+g.map(x=>'- '+x.c+': '+money(x.m)).join('\n'):'')+'\nEfectivo que debe haber: '+money(t.caja)+'\nTotal menos gastos: '+money(t.menosg)+(t.ct!==undefined?'\nEfectivo contado: '+money(t.ct):'')+(s.length?'\n\nProductos sacados:\n'+s.map(x=>'- '+x.q+' '+x.n+' ('+x.w+')').join('\n'):'')+(n.length?'\n\nNotas:\n'+n.map(x=>'- '+x.t).join('\n'):'');
 }
 function copiar(txt,msg){

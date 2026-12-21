@@ -24,18 +24,34 @@ function save(completo){
   if(ok)try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('No se pudo guardar. Haz un respaldo ahora.')}
   if(completo===false)refrescar();else render();
 }
-/* Planilla de un producto en un día: todo se deriva de las ventas, los sacados,
+const esCombo=p=>!!(p&&p.combo&&p.combo.length);
+const prod=id=>db.p.find(x=>x.id===id);
+function disponibles(p){
+  if(!esCombo(p))return +p.stock||0;
+  return Math.min(...p.combo.map(x=>{const q=prod(x.pid);return q?Math.floor((+q.stock||0)/x.q):0}));
+}
+function comboTexto(p){return p.combo.map(x=>{const q=prod(x.pid);return x.q+' '+(q?q.n:'?')}).join(' + ')}
+/* Planilla de un producto en un día: todo se deriva de las ventas, los combos, los sacados,
    las entradas y el stock actual, así nunca se escribe lo mismo dos veces. */
 function calc(pid,D){
   const k=pid+'|'+D;
   if(memo[k])return memo[k];
-  const p=db.p.find(x=>x.id===pid)||{stock:0,price:0};
-  let ven=0,tot=0,vd=0,sac=0,sd=0,ing=0,aj=0,ed=0;
-  db.v.forEach(v=>{if(v.pid!==pid)return;const d=day(v.d);if(d>=D)vd+=+v.q;if(d===D){ven+=+v.q;tot+=v.q*v.price}});
+  const p=prod(pid)||{stock:0,price:0},cb=esCombo(p);
+  let ven=0,tot=0,vd=0,enc=0,sac=0,sd=0,ing=0,aj=0,ed=0;
+  db.v.forEach(v=>{
+    const d=day(v.d);
+    if(v.parts)v.parts.forEach(x=>{if(x.pid===pid){if(d>=D)vd+=+x.q;if(d===D)enc+=+x.q}});
+    if(v.pid===pid&&(cb||!v.parts)){
+      if(!cb&&d>=D)vd+=+v.q;
+      if(d===D){ven+=+v.q;tot+=v.q*v.price}
+    }
+  });
+  const price=+p.price||0;
+  if(cb)return memo[k]={combo:true,ant:0,ing:0,aj:0,total:0,ven,enc:0,sac:0,tot,saldo:0,price};
   sacados().forEach(s=>{if(s.pid!==pid)return;const d=day(s.d);if(d>=D)sd+=+s.q;if(d===D)sac+=+s.q});
   arr('e').forEach(e=>{if(e.pid!==pid)return;const d=day(e.d);if(d>=D)ed+=+e.q;if(d===D){if(e.a)aj+=+e.q;else ing+=+e.q}});
   const ant=(+p.stock||0)+vd+sd-ed;
-  return memo[k]={ant,ing,aj,total:ant+ing+aj,ven,sac,tot,saldo:ant+ing+aj-ven-sac,price:+p.price||0};
+  return memo[k]={ant,ing,aj,total:ant+ing+aj,ven,enc,sac,tot,saldo:ant+ing+aj-ven-sac-enc,price};
 }
 function totales(D){
   const vs=db.v.filter(v=>day(v.d)===D),gt=sum(arr('g').filter(g=>day(g.d)===D),g=>+g.m);

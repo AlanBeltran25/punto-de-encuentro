@@ -33,6 +33,25 @@
 
 <section id="pl">
 <div class="scroll"><table id="tp"></table></div>
+<button type="button" id="bnp">+ Producto</button>
+<div id="bx" hidden>
+<form id="fp">
+<label class="ancho">Nombre<input id="pn" required></label>
+<label>Precio de venta (Bs)<input id="pp" type="number" min="0" step="any" required></label>
+<label id="lph">Hay ahora (solo al agregar)<input id="ph" type="number" min="0" step="1"></label>
+<label class="chk ancho"><input type="checkbox" id="pcb"> Es combo (se arma con otros productos)</label>
+<div id="pcx" class="ancho" hidden>
+<div id="pcl"></div>
+<div class="fila">
+<label>Producto del combo<select id="pcs"></select></label>
+<label>Cantidad<input id="pcq" type="number" min="1" step="1" value="1"></label>
+<button type="button" id="pca">+ Agregar al combo</button>
+</div>
+</div>
+<button class="go" id="bp">Agregar producto</button>
+<button type="button" id="bpc">Cancelar</button>
+</form>
+</div>
 <div class="stats" id="sp"></div>
 <div class="fila">
 <label>Efectivo contado<input id="ct" type="number" min="0" step="any"></label>
@@ -52,7 +71,8 @@
 <div class="scroll"><table id="tgs"></table></div>
 <h2>Sacar producto</h2>
 <form id="fs">
-<label class="ancho">Producto<select id="sx"></select></label>
+<label class="ancho">Producto<input id="sb" placeholder="Escribe para buscar" autocomplete="off"><input type="hidden" id="sx"></label>
+<div id="sgs" class="ancho"></div>
 <label>Cantidad<input id="sq" type="number" min="1" step="1" value="1" required></label>
 <label>Quién lo sacó<input id="sw" required></label>
 <button class="go">Guardar</button>
@@ -72,12 +92,7 @@
 
 <section id="aj">
 <h2>Productos</h2>
-<form id="fp">
-<label class="ancho">Nombre<input id="pn" required></label>
-<label>Precio de venta (Bs)<input id="pp" type="number" min="0" step="any" required></label>
-<label>Hay ahora (solo al agregar)<input id="ph" type="number" min="0" step="1"></label>
-<button class="go" id="bp">Agregar producto</button>
-</form>
+
 <div class="scroll"><table id="tpr"></table></div>
 <h2>Respaldo</h2>
 <p>Los datos quedan guardados solo en este equipo. Descarga un respaldo cada día.</p>

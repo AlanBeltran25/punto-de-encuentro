@@ -1,6 +1,18 @@
-let edit=null;
+let edit=null,partes=[];
 function pintarAjustes(){
-  $('tpr').innerHTML=table(['N°','Producto','Precio',''],db.p.filter(p=>!p.off).map((p,i)=>row([i+1,esc(p.n),money(p.price),btn('editar',p.id,'Editar')+' '+btn('quitar',p.id,'Quitar')])),'Aún no hay productos.');
+  $('tpr').innerHTML=table(['N°','Producto','Precio',''],db.p.filter(p=>!p.off).map((p,i)=>row([i+1,esc(p.n)+(esCombo(p)?' <small>(combo: '+esc(comboTexto(p))+')</small>':''),money(p.price),btn('editar',p.id,'Editar')+' '+btn('quitar',p.id,'Quitar')])),'Aún no hay productos.');
+  pintarPartes();
+}
+function pintarPartes(){
+  const sel=$('pcs').value;
+  $('pcl').innerHTML=partes.map((x,i)=>'<div>'+x.q+' × '+esc((prod(x.pid)||{n:'?'}).n)+' '+btn('qparte',i,'Quitar')+'</div>').join('');
+  $('pcs').innerHTML=db.p.filter(p=>!p.off&&!esCombo(p)&&p.id!==edit).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.n)+'</option>').join('');
+  if(db.p.some(p=>p.id===sel))$('pcs').value=sel;
+}
+function limpiarProducto(){
+  edit=null;partes=[];$('fp').reset();
+  $('pcx').hidden=true;$('pcb').disabled=false;$('lph').hidden=false;
+  $('bp').textContent='Agregar producto';pintarPartes();
 }
 function restaurar(txt){
   try{
@@ -10,23 +22,55 @@ function restaurar(txt){
   }catch(e){alert('El respaldo no es válido. Pégalo o elige el archivo completo.')}
 }
 function ligarAjustes(){
+  $('bnp').onclick=()=>{
+    if(!$('bx').hidden&&!edit){$('bx').hidden=true;return}
+    limpiarProducto();$('bx').hidden=false;$('pn').focus();
+  };
+  $('bpc').onclick=()=>{limpiarProducto();$('bx').hidden=true};
+  $('pcb').onchange=()=>{$('pcx').hidden=!$('pcb').checked;$('lph').hidden=$('pcb').checked};
+  $('pca').onclick=()=>{
+    const pid=$('pcs').value,q=+$('pcq').value;
+    if(!pid||!(q>=1))return alert('Elige un producto y una cantidad.');
+    const x=partes.find(y=>y.pid===pid);
+    if(x)x.q+=q;else partes.push({pid,q});
+    $('pcq').value=1;pintarPartes();
+  };
+  $('fp').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-a="qparte"]');if(!b)return;
+    partes.splice(+b.dataset.id,1);pintarPartes();
+  });
   $('fp').onsubmit=e=>{
     e.preventDefault();
-    const n=$('pn').value.trim(),price=+$('pp').value;
+    const n=$('pn').value.trim(),price=+$('pp').value,combo=$('pcb').checked;
+    if(combo&&!partes.length)return alert('Agrega al menos un producto al combo.');
     if(edit){
-      const p=db.p.find(x=>x.id===edit);p.n=n;p.price=price;edit=null;
+      const p=prod(edit);p.n=n;p.price=price;
+      if(combo)p.combo=partes.map(x=>({pid:x.pid,q:x.q}));
     }else{
       const id=uid(),h=$('ph').value===''?0:+$('ph').value;
-      db.p.push({id,n,cost:0,price,stock:h,min:0});
-      if(h)lista('e').push({id:uid(),d:fechaReg(diaAnt(day(Date.now()))),pid:id,q:h,a:1});
+      if(combo)db.p.push({id,n,cost:0,price,stock:0,min:0,combo:partes.map(x=>({pid:x.pid,q:x.q}))});
+      else{
+        db.p.push({id,n,cost:0,price,stock:h,min:0});
+        if(h)lista('e').push({id:uid(),d:fechaReg(diaAnt(day(Date.now()))),pid:id,q:h,a:1});
+      }
     }
-    e.target.reset();$('bp').textContent='Agregar producto';save();
+    limpiarProducto();$('bx').hidden=true;save();
   };
   $('aj').addEventListener('click',e=>{
     const b=e.target.closest('button[data-a]');if(!b)return;
-    const p=db.p.find(x=>x.id===b.dataset.id);if(!p)return;
-    if(b.dataset.a==='editar'){edit=p.id;$('pn').value=p.n;$('pp').value=p.price;$('ph').value='';$('bp').textContent='Guardar cambios';scrollTo(0,0)}
-    if(b.dataset.a==='quitar'&&confirm('¿Quitar '+p.n+'? Su historial se conserva.')){p.off=true;if(edit===p.id){edit=null;$('fp').reset();$('bp').textContent='Agregar producto'}save()}
+    const p=prod(b.dataset.id);if(!p)return;
+    if(b.dataset.a==='editar'){
+      limpiarProducto();edit=p.id;
+      showTab('pl');$('bx').hidden=false;
+      $('pn').value=p.n;$('pp').value=p.price;$('lph').hidden=true;
+      $('pcb').checked=esCombo(p);$('pcb').disabled=true;$('pcx').hidden=!esCombo(p);
+      partes=esCombo(p)?p.combo.map(x=>({pid:x.pid,q:x.q})):[];
+      $('bp').textContent='Guardar cambios';pintarPartes();
+      $('fp').scrollIntoView();
+    }
+    if(b.dataset.a==='quitar'&&confirm('¿Quitar '+p.n+'? Su historial se conserva.')){
+      p.off=true;if(edit===p.id){limpiarProducto();$('bx').hidden=true}save();
+    }
   });
   $('copiar').onclick=()=>{$('bk').select();copiar($('bk').value,'Respaldo copiado')};
   $('restaurar').onclick=()=>restaurar($('bk').value);

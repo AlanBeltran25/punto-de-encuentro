@@ -2,7 +2,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:#120a1f;color:#fff;font:16px system-ui,sans-serif}
 header img{display:block;width:100%;max-width:none;height:auto;max-height:280px;object-fit:fill}
-main{max-width:1100px;margin:auto;padding:12px}
+main{max-width:1700px;margin:auto;padding:12px 24px}
 nav{display:flex;gap:6px;margin-bottom:12px}
 button,input,select,textarea{font:inherit;padding:10px;border-radius:8px;border:1px solid #5b3a85;background:#1e1232;color:#fff}
 button{cursor:pointer;background:#2d1a4a}
@@ -28,3 +28,20 @@ textarea{height:90px}
 #sug{display:grid;gap:4px;max-height:220px;overflow-y:auto}
 #sug:empty{display:none}
 #sug button{text-align:left}
+[hidden]{display:none!important}
+#sgs{display:grid;gap:4px;max-height:220px;overflow-y:auto}
+#sgs:empty{display:none}
+#sgs button{text-align:left}
+.chk{display:flex;align-items:center;gap:8px}
+.chk input{width:auto}
+#pcl div{padding:4px 0}
+#bnp{margin:8px 0 12px}
+#bx{margin-bottom:14px}
+
+@media (min-width:1000px){
+  body{font-size:17px}
+  th,td{padding:8px 14px}
+  table input.n{width:90px}
+  .stats{grid-template-columns:repeat(6,1fr)}
+  #fv,#fs,#fg,#fp{max-width:900px}
+}
