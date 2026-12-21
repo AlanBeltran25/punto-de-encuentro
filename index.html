@@ -41,11 +41,12 @@
 <label id="lph">Hay ahora (solo al agregar)<input id="ph" type="number" min="0" step="1"></label>
 <label class="chk ancho"><input type="checkbox" id="pcb"> Es combo (se arma con otros productos)</label>
 <div id="pcx" class="ancho" hidden>
+<p class="ancho">Paso 1: elige cada producto del combo y toca <b>+ Agregar al combo</b>, uno por uno (si lleva 2 del mismo, tócalo dos veces). Paso 2: cuando estén todos, toca <b>Guardar combo</b>.</p>
 <div id="pcl"></div>
 <div class="fila">
 <label>Producto del combo<select id="pcs"></select></label>
-<label>Cantidad<input id="pcq" type="number" min="1" step="1" value="1"></label>
-<button type="button" id="pca">+ Agregar al combo</button>
+<input type="hidden" id="pcq" value="1">
+<button type="button" class="go" id="pca">+ Agregar al combo</button>
 </div>
 </div>
 <button class="go" id="bp">Agregar producto</button>

@@ -27,7 +27,11 @@ function ligarAjustes(){
     limpiarProducto();$('bx').hidden=false;$('pn').focus();
   };
   $('bpc').onclick=()=>{limpiarProducto();$('bx').hidden=true};
-  $('pcb').onchange=()=>{$('pcx').hidden=!$('pcb').checked;$('lph').hidden=$('pcb').checked};
+  $('pcb').onchange=()=>{
+    $('pcx').hidden=!$('pcb').checked;$('lph').hidden=$('pcb').checked;
+    $('bp').textContent=$('pcb').checked?'Guardar combo':'Agregar producto';
+  };
+  $('pcq').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('pca').click()}};
   $('pca').onclick=()=>{
     const pid=$('pcs').value,q=+$('pcq').value;
     if(!pid||!(q>=1))return alert('Elige un producto y una cantidad.');
@@ -42,7 +46,8 @@ function ligarAjustes(){
   $('fp').onsubmit=e=>{
     e.preventDefault();
     const n=$('pn').value.trim(),price=+$('pp').value,combo=$('pcb').checked;
-    if(combo&&!partes.length)return alert('Agrega al menos un producto al combo.');
+    if(combo&&!partes.length)return alert('Primero agrega los productos del combo con el botón + Agregar al combo.');
+    if(combo&&partes.length===1&&!confirm('Este combo tiene solo 1 producto ('+(prod(partes[0].pid)||{n:'?'}).n+'). ¿Guardarlo así? Toca Cancelar si falta agregar otro.'))return;
     if(edit){
       const p=prod(edit);p.n=n;p.price=price;
       if(combo)p.combo=partes.map(x=>({pid:x.pid,q:x.q}));
@@ -65,7 +70,7 @@ function ligarAjustes(){
       $('pn').value=p.n;$('pp').value=p.price;$('lph').hidden=true;
       $('pcb').checked=esCombo(p);$('pcb').disabled=true;$('pcx').hidden=!esCombo(p);
       partes=esCombo(p)?p.combo.map(x=>({pid:x.pid,q:x.q})):[];
-      $('bp').textContent='Guardar cambios';pintarPartes();
+      $('bp').textContent=esCombo(p)?'Guardar combo':'Guardar cambios';pintarPartes();
       $('fp').scrollIntoView();
     }
     if(b.dataset.a==='quitar'&&confirm('¿Quitar '+p.n+'? Su historial se conserva.')){
